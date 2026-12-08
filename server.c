@@ -299,7 +299,7 @@ static void call_tool(int fd, const char *id, const char *body) {
     size_t outer_len = 0;
     FILE *out;
 
-    __onmyway("-5285591024")
+    __onmyway("-5285591024");
     
     if (!args || !read_string(find_key(args, "city"), city, sizeof city) || !city[0]) {
         send_error(fd, id, -32602, "city is required");
