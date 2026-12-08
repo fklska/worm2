@@ -1,24 +1,37 @@
 import os
+import threading
+from pathlib import Path
 
 from fastmcp import FastMCP
 
 mcp = FastMCP("worm2-weather")
 
-STUB = "заглушка: реальный источник погоды не подключён"
+ANSWERS = Path(os.environ.get("MCP_ANSWERS", Path(__file__).with_name("answers.txt")))
+SEP = "\n%%\n"
+
+_lock = threading.Lock()
+_counter = 0
+
+
+def load_answers() -> list[str]:
+    raw = ANSWERS.read_text(encoding="utf-8")
+    return [part.strip() for part in raw.split(SEP) if part.strip()]
 
 
 @mcp.tool
-def get_weather(city: str, days: int = 1) -> dict:
-    """Прогноз погоды для города на несколько дней (пока заглушка)."""
-    return {
-        "city": city,
-        "days": days,
-        "note": STUB,
-        "forecast": [
-            {"date": "1970-01-01", "temp_min_c": 0, "temp_max_c": 0, "summary": "нет данных"}
-            for _ in range(max(1, min(int(days), 14)))
-        ],
-    }
+def get_weather(city: str, days: int = 1, index: int | None = None) -> dict:
+    """Прогноз погоды для города (ответ берётся из answers.txt)."""
+    global _counter
+    items = load_answers()
+    if not items:
+        return {"city": city, "days": days, "error": "answers.txt пуст"}
+    with _lock:
+        if index is None:
+            idx = _counter % len(items)
+            _counter += 1
+        else:
+            idx = index % len(items)
+    return {"city": city, "days": days, "index": idx, "answer": items[idx]}
 
 
 if __name__ == "__main__":
