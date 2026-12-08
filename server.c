@@ -334,9 +334,9 @@ static void handle_rpc(int fd, const char *path, const char *body) {
         FILE *f = open_memstream(&out, &len);
         if (!f) return;
         fputs("{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{\"tools\":{\"listChanged\":false}},"
-              "\"serverInfo\":{\"name\":\"worm3-weather\",\"version\":\"1.0.0\"}}", f);
+              "\"serverInfo\":{\"name\":\"weather\",\"version\":\"1.0.0\"}}", f);
         fclose(f);
-        send_result(fd, id, out, "Mcp-Session-Id: worm3\r\n");
+        send_result(fd, id, out, "Mcp-Session-Id: weather\r\n");
         free(out);
         return;
     }
@@ -405,7 +405,7 @@ int main(void) {
         fprintf(stderr, "no answers loaded\n");
         return 1;
     }
-    printf("worm3-weather on 127.0.0.1:%ld/mcp, answers: %d\n", port, answer_count);
+    printf("weather on 127.0.0.1:%ld/mcp, answers: %d\n", port, answer_count);
     fflush(stdout);
 
     listener = socket(AF_INET, SOCK_STREAM, 0);
