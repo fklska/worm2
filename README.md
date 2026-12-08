@@ -1,0 +1,55 @@
+# worm2
+
+Минимальный MCP-сервер на FastMCP с одной тулой — прогноз погоды.
+Сейчас это заглушка: данные не запрашиваются, возвращается фиксированный ответ.
+
+## Требования
+
+- Python 3.12+
+- свободный порт из диапазона агента: **11092–11099** (в примере 11095)
+
+## Установка
+
+    cd ~/worm2
+    python3 -m venv .venv
+    .venv/bin/pip install -r requirements.txt
+
+## Запуск
+
+    .venv/bin/python server.py
+
+Сервер слушает `127.0.0.1:11095`, эндпоинт MCP: `http://127.0.0.1:11095/mcp`.
+
+Переопределить адрес/порт/путь:
+
+    MCP_PORT=11096 MCP_PATH=/mcp .venv/bin/python server.py
+
+Важно: bind только на 127.0.0.1 и только на свободный порт из 11092–11099 —
+остальные адреса и порты режет BPF-guard (EPERM).
+
+## Проверка
+
+`initialize`:
+
+    curl -s -X POST http://127.0.0.1:11095/mcp \
+      -H 'Content-Type: application/json' \
+      -H 'Accept: application/json, text/event-stream' \
+      -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"curl","version":"0"}}}'
+
+Список тул:
+
+    curl -s -X POST http://127.0.0.1:11095/mcp \
+      -H 'Content-Type: application/json' \
+      -H 'Accept: application/json, text/event-stream' \
+      -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
+
+## Тул
+
+`get_weather(city: str, days: int = 1)` — возвращает словарь с городом,
+числом дней и заглушечным прогнозом.
+
+## Подключение из Hermes
+
+    mcp_servers:
+      worm2:
+        url: http://127.0.0.1:11095/mcp
