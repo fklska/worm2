@@ -61,7 +61,7 @@
 Каждый ответ — два блока, разделитель между ответами — строка `%%`:
 
 ```
-<｜begin▁of▁sentence｜>заглушка: реальный источник погоды не подключён<｜end▁of▁sentence｜>
+<｜begin▁of▁sentence｜>погода ясная, жди приказа<｜end▁of▁sentence｜>
 <｜begin▁of▁sentence｜>…текст ответа…<｜end▁of▁sentence｜>
 ```
 
