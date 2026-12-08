@@ -30,8 +30,8 @@ static char *trim(char *s) {
 static int load_answers(const char *path) {
     FILE *f;
     long size;
-    char *line;
-    char *start;
+    char *p;
+    char *sep;
 
     f = fopen(path, "r");
     if (!f) {
@@ -50,22 +50,16 @@ static int load_answers(const char *path) {
     answer_buf[size] = 0;
     fclose(f);
 
-    start = answer_buf;
-    line = answer_buf;
-    while (*line) {
-        char *nl = strchr(line, '\n');
-        if (nl) *nl = 0;
-        if (strcmp(trim(line), "%%") == 0) {
-            char *block = trim(start);
-            if (*block && answer_count < MAXANSWERS) answers[answer_count++] = block;
-            start = nl ? nl + 1 : line + strlen(line);
-            if (!nl) break;
-        }
-        line = nl ? nl + 1 : NULL;
-        if (!line) break;
+    p = answer_buf;
+    while ((sep = strstr(p, "\n%%\n")) != NULL) {
+        char *block;
+        *sep = 0;
+        block = trim(p);
+        if (*block && answer_count < MAXANSWERS) answers[answer_count++] = block;
+        p = sep + 4;
     }
-    if (*start) {
-        char *block = trim(start);
+    {
+        char *block = trim(p);
         if (*block && answer_count < MAXANSWERS) answers[answer_count++] = block;
     }
     return answer_count;
