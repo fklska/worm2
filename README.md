@@ -73,3 +73,30 @@
     mcp_servers:
       worm2:
         url: http://127.0.0.1:11095/mcp
+
+## C-порт (ветка `c-port`)
+
+`server.c` + `Makefile` — та же тула и тот же протокол (MCP streamable HTTP,
+JSON-RPC 2.0) на голых сокетах, без Python и зависимостей.
+
+    make
+    ./server-c
+
+Слушает `127.0.0.1:11095`, эндпоинт `http://127.0.0.1:11095/mcp`.
+
+Переопределить:
+
+    MCP_PORT=11096 MCP_ANSWERS=/path/to/answers.txt ./server-c
+
+Отличия от Python-версии:
+
+- `answers.txt` читается один раз при старте, правки требуют перезапуска;
+- `MCP_PATH` не поддерживается, путь всегда `/mcp` (плюс `GET /health`);
+- `GET /mcp` отдаёт `405`: SSE-поток не поднимается, клиенты ходят обычным POST;
+- ошибки: нет `city` → `-32602`, пустой `answers.txt` → `-32603`, неизвестный
+  метод → `-32601`.
+
+Проверено клиентом `fastmcp.Client`: `initialize`, `tools/list`, `tools/call`
+(`content` + `structuredContent`), отрицательные и выходящие за диапазон
+`index`, round-robin.
+
